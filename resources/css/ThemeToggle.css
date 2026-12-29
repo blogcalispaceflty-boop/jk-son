@@ -1,0 +1,274 @@
+.theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+}
+
+.theme-switch input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.switch-track {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: 34px;
+    background: #2196f3;
+    transition: background-color 0.4s ease;
+}
+
+.theme-switch.is-dark .switch-track {
+    background: #171717;
+}
+
+.theme-switch:focus-within .switch-track {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.switch-sun-moon {
+    position: absolute;
+    z-index: 3;
+    bottom: 4px;
+    left: 4px;
+    width: 26px;
+    height: 26px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #ffeb3b;
+    transition: transform 0.4s ease, background-color 0.4s ease;
+}
+
+.theme-switch.is-dark .switch-sun-moon {
+    transform: translateX(26px);
+    background: #fff;
+    animation: switch-rotate 0.6s ease-in-out;
+}
+
+.switch-moon-dot {
+    position: absolute;
+    fill: #808080;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.theme-switch.is-dark .switch-moon-dot {
+    opacity: 1;
+}
+
+.dot-one {
+    top: 3px;
+    left: 10px;
+    width: 6px;
+    height: 6px;
+}
+
+.dot-two {
+    top: 10px;
+    left: 2px;
+    width: 10px;
+    height: 10px;
+}
+
+.dot-three {
+    top: 18px;
+    left: 16px;
+    width: 3px;
+    height: 3px;
+}
+
+.switch-sun-ray {
+    position: absolute;
+    z-index: -1;
+    fill: white;
+    opacity: 0.1;
+}
+
+.ray-one {
+    top: -8px;
+    left: -8px;
+    width: 43px;
+    height: 43px;
+}
+
+.ray-two {
+    top: -25px;
+    left: -25px;
+    width: 55px;
+    height: 55px;
+}
+
+.ray-three {
+    top: -18px;
+    left: -18px;
+    width: 60px;
+    height: 60px;
+}
+
+.switch-clouds {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.3s ease;
+}
+
+.day-clouds {
+    opacity: 1;
+}
+
+.theme-switch.is-dark .day-clouds {
+    opacity: 0;
+}
+
+.night-clouds {
+    opacity: 0;
+}
+
+.theme-switch.is-dark .night-clouds {
+    opacity: 1;
+}
+
+.cloud {
+    position: absolute;
+    animation: switch-cloud-move 6s ease-in-out infinite;
+}
+
+.day-clouds .cloud {
+    fill: #ccc;
+}
+
+.night-clouds .cloud {
+    fill: #eee;
+    animation-delay: 1s;
+}
+
+.cloud-one {
+    top: 15px;
+    left: 30px;
+    width: 40px;
+}
+
+.cloud-two {
+    top: 10px;
+    left: 44px;
+    width: 20px;
+}
+
+.cloud-three {
+    top: 24px;
+    left: 18px;
+    width: 30px;
+}
+
+.cloud-four {
+    top: 18px;
+    left: 36px;
+    width: 40px;
+}
+
+.cloud-five {
+    top: 14px;
+    left: 48px;
+    width: 20px;
+}
+
+.cloud-six {
+    top: 26px;
+    left: 22px;
+    width: 30px;
+}
+
+.switch-stars {
+    position: absolute;
+    inset: 0;
+    transform: translateY(-32px);
+    opacity: 0;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+.theme-switch.is-dark .switch-stars {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.switch-star {
+    position: absolute;
+    fill: white;
+    animation: switch-star-twinkle 2s ease-in-out infinite;
+}
+
+.star-1 {
+    top: 2px;
+    left: 3px;
+    width: 20px;
+    animation-delay: 0.3s;
+}
+
+.star-2 {
+    top: 16px;
+    left: 3px;
+    width: 6px;
+}
+
+.star-3 {
+    top: 20px;
+    left: 10px;
+    width: 12px;
+    animation-delay: 0.6s;
+}
+
+.star-4 {
+    top: 0;
+    left: 18px;
+    width: 18px;
+    animation-delay: 1.3s;
+}
+
+@keyframes switch-rotate {
+    from {
+        transform: translateX(0) rotate(0);
+    }
+    to {
+        transform: translateX(26px) rotate(360deg);
+    }
+}
+
+@keyframes switch-cloud-move {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    40% {
+        transform: translateX(4px);
+    }
+    80% {
+        transform: translateX(-4px);
+    }
+}
+
+@keyframes switch-star-twinkle {
+    0%, 100% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.2);
+    }
+    80% {
+        transform: scale(0.8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-switch *,
+    .theme-switch *::before,
+    .theme-switch *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+}

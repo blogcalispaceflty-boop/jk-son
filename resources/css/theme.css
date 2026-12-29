@@ -1,0 +1,35 @@
+/* ==========================================================================
+   JK SONS — UNIFIED WEBSITE THEME
+   Edit the variables in :root below to change colors and fonts
+   across the entire website (public pages, blogs, and admin/marketing).
+   ========================================================================== */
+
+:root {
+    --color-primary: rgb(218 190 99);
+    --color-secondary: rgb(197 200 206);
+    --color-accent: rgb(174 134 60);
+    --color-background: rgb(252 251 248);
+    --color-heading: rgb(28 28 30);
+    --color-text: rgb(98 102 109);
+
+    --font-display: "Cormorant Garamond", Georgia, serif;
+    --font-body: "Manrope", sans-serif;
+
+    /* Derived surface & border tokens (automatically adapt if you change the tokens above) */
+    --color-surface: #ffffff;
+    --color-border: color-mix(in srgb, var(--color-secondary) 55%, transparent);
+}
+
+@theme inline {
+    --color-primary: var(--color-primary);
+    --color-secondary: var(--color-secondary);
+    --color-accent: var(--color-accent);
+    --color-background: var(--color-background);
+    --color-heading: var(--color-heading);
+    --color-text: var(--color-text);
+
+    --font-display: var(--font-display);
+    --font-body: var(--font-body);
+    --font-sans: var(--font-body);
+    --font-serif: var(--font-display);
+}

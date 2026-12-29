@@ -125,10 +125,7 @@ function useNavState() {
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchValue, setSearchValue] = useState("");
     const [scrolled, setScrolled] = useState(false);
-    const [scrollingDown, setScrollingDown] = useState(false);
     const [activeSection, setActiveSection] = useState("home");
-
-    const lastY = useRef(0);
 
     const { scrollYProgress } = useScroll();
 
@@ -143,9 +140,6 @@ function useNavState() {
             const y = window.scrollY;
 
             setScrolled(y > 40);
-            setScrollingDown(y > lastY.current && y > 240);
-
-            lastY.current = y;
 
             if (url !== "/") return;
 
@@ -299,7 +293,6 @@ function useNavState() {
         setSearchValue,
         submitSearch,
         scrolled,
-        hidden: scrollingDown && !menuOpen && !searchOpen,
         progress,
         goToSection,
         isActive,
@@ -717,8 +710,8 @@ function MobileDrawer({ nav }) {
                             <a href="tel:+912612471969" className={`flex min-h-11 items-center gap-3 ${FOCUS}`}>
                                 <Phone size={16} color={JK.goldDark} /> +91 261 2471969
                             </a>
-                            <a href="mailto:info@jksons.com" className={`flex min-h-11 items-center gap-3 ${FOCUS}`}>
-                                <Mail size={16} color={JK.goldDark} /> info@jksons.com
+                            <a href="mailto:info@jk-son.com" className={`flex min-h-11 items-center gap-3 ${FOCUS}`}>
+                                <Mail size={16} color={JK.goldDark} /> info@jk-son.com
                             </a>
                             <div className="flex items-center gap-3 py-3 text-xs">
                                 <MapPin size={16} color={JK.goldDark} /> Dubai • Mumbai • Hong Kong
@@ -817,10 +810,7 @@ export function NavbarSplit() {
     return (
         <>
            
-            <motion.header
-                initial={false}
-                animate={{ y: nav.hidden ? "-120%" : 0 }}
-                transition={{ duration: reduce ? 0 : 0.45, ease }}
+            <header
                 className="pointer-events-none fixed inset-x-0 top-0 z-[120]"
             >
                 <div className="relative hidden xl:block">
@@ -909,7 +899,7 @@ export function NavbarSplit() {
                 <div className="pointer-events-none px-3 pt-3">
                     <SearchDrop nav={nav} className="pointer-events-auto" />
                 </div>
-            </motion.header>
+            </header>
             <AnimatePresence>
                 {nav.menuOpen && <MobileDrawer key="mobile-menu" nav={nav} />}
             </AnimatePresence>

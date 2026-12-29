@@ -16,50 +16,6 @@ const defaultCities = [
 ];
 const zones = ["Asia/Kolkata","Asia/Dubai","Asia/Bangkok","Asia/Hong_Kong","Asia/Shanghai","Asia/Shanghai","America/Los_Angeles","America/New_York"];
 
-const logoAssets = import.meta.glob(
-    ["/resources/image/logo2.webp", "/resources/image/logo2.png"],
-    { eager: true, query: "?url", import: "default" }
-);
-const defaultLogoSrc = logoAssets["/resources/image/logo2.webp"] ||
-    logoAssets["/resources/image/logo2.png"] || "";
-
-const PIN_WIDTH = 58;
-const PIN_HEIGHT = 48;
-
-function spread(points, width, height) {
-    const placed = [];
-    for (const [x, y] of points) {
-        if (x < 0 || x > width || y < 0 || y > height) {
-            placed.push([x, y]);
-            continue;
-        }
-
-        const edge = Math.min(PIN_WIDTH / 2 + 4, width / 2);
-        const top = Math.min(PIN_HEIGHT + 5, height / 2);
-        const bottom = Math.max(top, height - 5);
-        const clampX = value => Math.min(width - edge, Math.max(edge, value));
-        const clampY = value => Math.min(bottom, Math.max(top, value));
-        const fits = (a, b) => placed.every(([u, v]) =>
-            Math.abs(u - a) >= PIN_WIDTH + 6 || Math.abs(v - b) >= PIN_HEIGHT + 5
-        );
-
-        let result = null;
-        // Retain the geographical anchor whenever the logo has enough room.
-        for (let n = 0; n < 1200; n++) {
-            const distance = 15 * Math.sqrt(n);
-            const a = clampX(x + distance * Math.cos(n * 2.4));
-            const b = clampY(y + distance * Math.sin(n * 2.4));
-            if (fits(a, b)) {
-                result = [a, b];
-                break;
-            }
-        }
-        // Compact viewports with unusually many custom locations still retain every marker.
-        placed.push(result || [clampX(x), clampY(y)]);
-    }
-    return placed;
-}
-
 function mixColors(a, b, amount) {
     const values = color => [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
     const left = values(a), right = values(b);
@@ -130,41 +86,13 @@ function applyMapPalette(map, palette) {
     }
 }
 
-function createLogoPin(city, source, onSelect) {
+function createCityPin(city, onSelect) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "jk-logo-pin";
-    button.title = "JK Sons · " + city.name;
+    button.className = "jk-city-pin";
+    button.title = city.name;
     button.setAttribute("aria-label", "Show JK Sons in " + city.name);
     button.setAttribute("aria-pressed", "false");
-
-    const card = document.createElement("span");
-    card.className = "jk-logo-card";
-
-    const fallback = document.createElement("span");
-    fallback.className = "jk-logo-fallback";
-    fallback.textContent = "JK SONS";
-    card.appendChild(fallback);
-
-    if (source) {
-        const img = document.createElement("img");
-        img.className = "jk-branch-logo";
-        img.alt = "";
-        img.draggable = false;
-        img.hidden = true;
-        img.onload = () => {
-            img.hidden = false;
-            fallback.hidden = true;
-        };
-        img.onerror = () => {
-            img.hidden = true;
-            fallback.hidden = false;
-        };
-        card.appendChild(img);
-        img.src = source;
-    }
-
-    button.appendChild(card);
     button.onclick = onSelect;
     return button;
 }
@@ -238,7 +166,7 @@ function CityInfo({city, close, reduce}) {
         <motion.section aria-label={city.name + " information"}
             initial={reduce ? false : {opacity:0,y:12}}
             animate={{opacity:1,y:0}} transition={{duration:reduce ? 0 : .26}}
-            className="absolute bottom-8 left-3 z-10 max-h-[48%] w-[calc(100%-1.5rem)] max-w-[320px] overflow-y-auto overscroll-contain rounded-2xl border border-primary/60 bg-background px-4 py-3 text-heading shadow-xl sm:bottom-10 sm:left-5">
+            className="border-t border-primary/30 bg-background px-4 py-3 text-heading sm:px-5">
             <div className="flex items-center gap-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-primary/50 bg-primary/10 text-accent">
                     <Gem size={17} aria-hidden="true"/>
@@ -394,7 +322,7 @@ function watchMapHealth(map, update) {
     };
 }
 
-export default function GlobalPresence({locations, logoSrc = defaultLogoSrc}) {
+export default function GlobalPresence({ locations }) {
     const reduce=useReducedMotion();
     const [lines,setLines]=useState(true);
     const pending=useRef(null);
@@ -452,7 +380,8 @@ export default function GlobalPresence({locations, logoSrc = defaultLogoSrc}) {
             }
             map=new ml.Map({
                 container:node,center:[0,20],zoom:0,minZoom:-2,maxZoom:19,
-                renderWorldCopies:false,dragRotate:false,pitchWithRotate:false,maxPitch:0,touchPitch:false,doubleClickZoom:false,
+                renderWorldCopies:false,dragRotate:false,pitchWithRotate:false,maxPitch:0,touchPitch:false,
+                cooperativeGestures:true,
                 style:"https://tiles.openfreemap.org/styles/liberty"
             });
             stopHealth=watchMapHealth(map,status=>{
@@ -460,7 +389,6 @@ export default function GlobalPresence({locations, logoSrc = defaultLogoSrc}) {
                     previous.loading===status.loading && previous.error===status.error ? previous : status
                 );
             });
-            map.scrollZoom.enable();
             map.once("load", () => {
                 if (!stopped) applyMapPalette(map, palette);
             });
@@ -470,90 +398,70 @@ export default function GlobalPresence({locations, logoSrc = defaultLogoSrc}) {
             const coords=cities.map(c=>[c.lng,c.lat]);
             const hub=Math.max(0,cities.findIndex(c=>c.name==="Mumbai"));
 
-            let selected=null;
-            const fit=()=>{
-                const w=node.clientWidth;
-                if(!w || !node.clientHeight)return;
-                const zoom=Math.log2(w/512);
-                map.jumpTo({center:[0,15],zoom:Math.max(-2,zoom),pitch:0,bearing:0});
-            };
-            const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-            svg.setAttribute("aria-hidden","true");
-            svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+            const bounds = new ml.LngLatBounds();
+            coords.forEach(coordinate => bounds.extend(coordinate));
+            const overview = () => map.fitBounds(bounds, { padding: 36, maxZoom: 10, duration: 0 });
+
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("aria-hidden", "true");
+            svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
             map.getCanvasContainer().appendChild(svg);
-            const path=(cls)=>{
-                const el=document.createElementNS(svg.namespaceURI,"path");
-                el.setAttribute("class",cls);
-                el.setAttribute("fill","none");
-                el.setAttribute("stroke",cls==="jk-route"?palette.gold:palette.accent);
-                el.setAttribute("stroke-width",cls==="jk-route"?"2":"1");
-                el.setAttribute("stroke-dasharray",cls==="jk-route"?"7 7":"none");
-                svg.appendChild(el);
-                return el;
-            };
-            const pins=cities.map((c,i)=>{
-                const button=createLogoPin(c,logoSrc,()=>choose(i));
-                const marker=new ml.Marker({element:button,anchor:"bottom"}).setLngLat(coords[i]).addTo(map);
-                return {marker,button,route:path("jk-route"),leader:path("jk-leader")};
+
+            const pins = cities.map((city, index) => {
+                const button = createCityPin(city, () => choose(index));
+                new ml.Marker({ element: button, anchor: "center" }).setLngLat(coords[index]).addTo(map);
+                return button;
             });
-            // A short gold streak follows the same curve as each dashed route.
-            for (const pin of pins) {
-                pin.trace = path("jk-trace");
-                pin.trace.setAttribute("pathLength", "100");
-                pin.trace.setAttribute("stroke-dasharray", "16 100");
-                pin.trace.setAttribute("stroke-width", "3.5");
-                pin.trace.setAttribute("stroke-linecap", "round");
-            }
-            function arrange(){
-                const overview=map.getZoom()<11;
-                svg.style.display=overview?"":"none";
-                const points=coords.map(c=>map.project(c));
-                const positions=overview
-                    ? spread(points.map(p=>[p.x,p.y]),node.clientWidth,node.clientHeight)
-                    : points.map(p=>[p.x,p.y]);
-                const start=points[hub];
-                pins.forEach(({marker,button,route,leader},i)=>{
-                    const {x,y}=points[i];
-                    const [a,b]=positions[i] || [x,y];
-                    marker.setOffset(overview?[a-x,b-y]:[0,0]);
-                    button.classList.toggle("is-selected",selected===i);
-                    button.setAttribute("aria-pressed",String(selected===i));
-                    button.style.zIndex=selected===i?"2":"";
-                    if(!overview)return;
-                    leader.setAttribute("d","M"+x+" "+y+"L"+a+" "+b);
-                    const bend=Math.min(110,Math.abs(start.x-x)*.33);
-                    route.setAttribute("d","M"+start.x+" "+start.y+"Q"+(start.x+x)/2+" "+((start.y+y)/2-bend)+" "+x+" "+y);
-                    pins[i].trace.setAttribute("d",route.getAttribute("d"));
-                    route.style.opacity=selected===null || selected===i || selected===hub ? ".95":".25";
+            const routes = coords.map((_, index) => {
+                if (index === hub) return null;
+
+                const path = document.createElementNS(svg.namespaceURI, "path");
+                path.setAttribute("class", "jk-route");
+                path.setAttribute("fill", "none");
+                path.setAttribute("stroke", palette.gold);
+                path.setAttribute("stroke-width", "2");
+                path.setAttribute("stroke-dasharray", "7 7");
+                svg.appendChild(path);
+                return path;
+            });
+
+            function drawRoutes() {
+                const showRoutes = map.getZoom() < 5;
+                svg.style.display = showRoutes ? "" : "none";
+                if (!showRoutes) return;
+
+                const start = map.project(coords[hub]);
+                routes.forEach((route, index) => {
+                    if (!route) return;
+
+                    const end = map.project(coords[index]);
+                    const bend = Math.min(110, Math.abs(start.x - end.x) * 0.33);
+                    route.setAttribute("d", "M" + start.x + " " + start.y + " Q" + (start.x + end.x) / 2 + " " + ((start.y + end.y) / 2 - bend) + " " + end.x + " " + end.y);
                 });
             }
-            map.on("move",arrange);
-            fit();
-            arrange();
-            controls.current={show(i){
-                selected=i;
-                if(i===null) {
+
+            map.on("move", drawRoutes);
+            overview();
+            drawRoutes();
+            controls.current = {
+                show(index) {
+                    pins.forEach((button, pinIndex) => {
+                        button.setAttribute("aria-pressed", String(pinIndex === index));
+                    });
+
                     map.stop();
-                    fit();
-                }
-                arrange();
-                // Reset even on a repeated click, without changing the camera.
-                for (const {button,trace} of pins) {
-                    button.classList.remove("jk-pulse");
-                    trace.classList.remove("jk-draw");
-                }
-                if(i===null || reduce || !pins[i]) return;
-                void node.offsetWidth;
-                pins[i].button.classList.add("jk-pulse");
-                pins.forEach(({trace},index)=>{
-                    if(index!==hub && (i===hub || i===index)) trace.classList.add("jk-draw");
-                });
-            }};
-            if(pending.current!==null) controls.current.show(pending.current);
-            observer=new ResizeObserver(()=>{
+                    if (index === null) {
+                        overview();
+                    } else {
+                        map.easeTo({ center: coords[index], zoom: Math.max(map.getZoom(), 11), duration: reduce ? 0 : 650 });
+                    }
+                },
+            };
+            if (pending.current !== null) controls.current.show(pending.current);
+            observer = new ResizeObserver(() => {
                 map.resize();
-                if(map.getZoom()<2) fit();
-                arrange();
+                if (pending.current === null && map.getZoom() < 5) overview();
+                drawRoutes();
             });
             observer.observe(node);
         }).catch(cause=>{
@@ -567,48 +475,20 @@ export default function GlobalPresence({locations, logoSrc = defaultLogoSrc}) {
             setStatus({loading:false,error:"The map could not start. Retry or open a city map directly."});
         });
         return ()=>{stopped=true;observer?.disconnect();stopHealth?.();controls.current=null;map?.remove()};
-    },[cities,reduce,retry,logoSrc,mapInView]);
+    },[cities,reduce,retry,mapInView]);
 
     return <MotionConfig reducedMotion="user">
         <section id="sustainability" aria-label="JK Sons global presence" className="jk-network bg-background py-12 text-text lg:py-20" data-routes={lines}>
             <style>{`
-                .jk-map-frame:fullscreen .maplibregl-map{height:100%}
+                .jk-map-frame:fullscreen{display:flex;flex-direction:column;background:var(--color-background)}
+                .jk-map-frame:fullscreen .maplibregl-map{flex:1;min-height:0}
                 .jk-network .maplibregl-map{background:var(--jk-water,#d6e8ec);font-family:inherit}
-                .jk-network .jk-logo-pin{display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer;padding:0;border:0;background:transparent;isolation:isolate}
-                .jk-network .jk-logo-card{position:relative;display:grid;place-items:center;width:36px;height:26px;padding:0;border:0;background:transparent;box-shadow:none;box-sizing:border-box;transition:filter .2s,transform .2s}
-                .jk-network .jk-logo-card::after{display:none}
-                .jk-network .jk-branch-logo{position:relative;z-index:1;display:block;width:100%;height:26px;object-fit:contain;pointer-events:none;background:transparent;filter:drop-shadow(0 1px 2px #27201555)}
-                .jk-network .jk-logo-fallback{position:relative;z-index:1;font-family:Georgia,serif;font-size:9px;font-weight:700;color:var(--jk-heading,#1c1a16);white-space:nowrap;pointer-events:none}
-                .jk-network .jk-logo-card [hidden]{display:none!important}
-                .jk-network .jk-logo-pin:hover .jk-logo-card,.jk-network .jk-logo-pin:focus-visible .jk-logo-card,.jk-network .jk-logo-pin.is-selected .jk-logo-card{transform:scale(1.06);filter:drop-shadow(0 0 3px var(--jk-primary,#dabe63))}
-                .jk-network .jk-logo-pin:focus-visible{outline:2px solid var(--jk-heading,#1c1a16);outline-offset:3px;border-radius:4px}
-                .jk-network .jk-logo-pin::before,.jk-network .jk-logo-pin::after{
-                    content:"";position:absolute;pointer-events:none;left:50%;top:50%;
-                    width:40px;height:40px;border-radius:50%;opacity:0;
-                    transform:translate(-50%,-50%);border:2px solid var(--jk-gold);
-                }
-                .jk-network .jk-logo-pin.is-selected::before{
-                    opacity:1;box-shadow:0 0 14px var(--jk-primary),inset 0 0 8px var(--jk-primary);
-                }
-                .jk-network .jk-trace{opacity:0;pointer-events:none;stroke:var(--jk-primary)}
-                .jk-network[data-routes="false"] .jk-trace{display:none}
-                @media(prefers-reduced-motion:no-preference){
-                    .jk-network .jk-pulse::after{animation:jk-ripple .78s ease-out 2}
-                    .jk-network .jk-trace.jk-draw{animation:jk-draw 1.05s ease-in-out}
-                }
-                @keyframes jk-ripple{
-                    from{opacity:1;transform:translate(-50%,-50%) scale(.65)}
-                    to{opacity:0;transform:translate(-50%,-50%) scale(2.25)}
-                }
-                @keyframes jk-draw{
-                    0%{stroke-dashoffset:16;opacity:0}
-                    12%,85%{opacity:1}
-                    100%{stroke-dashoffset:-100;opacity:0}
-                }
-                .jk-network .jk-route{animation:jk-flow 2s linear infinite}
+                .jk-network .jk-city-pin{display:grid;place-items:center;width:28px;height:28px;cursor:pointer;padding:0;border:0;background:transparent}
+                .jk-network .jk-city-pin::before{content:"";width:12px;height:12px;border:2px solid #fff;border-radius:50%;background:var(--jk-heading,#1c1a16);box-shadow:0 1px 5px #201d1866}
+                .jk-network .jk-city-pin[aria-pressed="true"],.jk-network .jk-city-pin:hover,.jk-network .jk-city-pin:focus-visible{z-index:2}
+                .jk-network .jk-city-pin[aria-pressed="true"]::before{width:17px;height:17px;background:var(--jk-gold,#b58c45);box-shadow:0 0 0 2px var(--jk-heading,#1c1a16)}
+                .jk-network .jk-city-pin:focus-visible{outline:2px solid var(--jk-heading,#1c1a16);border-radius:50%}
                 .jk-network[data-routes="false"] .jk-route{display:none}
-                @keyframes jk-flow{to{stroke-dashoffset:-28}}
-                @media(prefers-reduced-motion:reduce){.jk-network .jk-route{animation:none}.jk-network .jk-logo-card{transition:none}}
             `}</style>
             <header className="mx-auto mb-7 flex max-w-[1600px] flex-wrap items-end justify-between gap-6 px-5 md:px-12">
                 <div>
@@ -657,7 +537,7 @@ export default function GlobalPresence({locations, logoSrc = defaultLogoSrc}) {
                     <motion.p key={active??"all"} aria-live="polite" initial={{opacity:0}} animate={{opacity:1}} className="text-sm">
                         {city?city.name+" · City center":"Select a city to highlight its location on the map."}
                     </motion.p>
-                    <a href={city?`https://www.openstreetmap.org/?mlat=${city.lat}&mlon=${city.lng}#map=16/${city.lat}/${city.lng}`:"/contact/#global"}
+                    <a href={city?`https://www.openstreetmap.org/?mlat=${city.lat}&mlon=${city.lng}#map=16/${city.lat}/${city.lng}`:"/contact#global"}
                         target={city?"_blank":undefined} rel="noopener noreferrer"
                         className={focus+" inline-flex items-center gap-2 border-b border-accent pb-1 text-sm font-semibold text-heading"}>
                         {city?"Open city map":"Contact JK Sons"}<ArrowUpRight size={16}/>

@@ -93,7 +93,7 @@ const offices = [
         company: "J K SONS LA INC",
         contact: "Mr. Pinkal Jogani",
         address:
-            "631 S. Olive St STE #660, Los Angeles, CA, 900141, USA",
+            "631 S. Olive St STE #660, Los Angeles, CA 90014, USA",
         email: "salesus@jk-son.com",
         phones: ["+1 213 453 6700"],
         region: "NORTH AMERICA",
@@ -136,7 +136,7 @@ const offices = [
         contact: "Mr. Kirti Soneji",
         address:
             "BW-7011, Bharat Diamond Bourse, BKC, Bandra (E), Mumbai - 400051.",
-        email: "socialmediajksons@gmail.com",
+        email: "info@jk-son.com",
         phones: ["+91 98920 73816"],
         region: "INDIA",
         flag: "🇮🇳",
@@ -506,9 +506,15 @@ export default function GlobalNetwork() {
                                         className="mt-1 shrink-0 text-[#b08d45]"
                                     />
 
-                                    <p className="max-w-lg text-[13px] leading-relaxed text-[#6f695e] sm:text-sm sm:leading-7">
+                                    <a
+                                        href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(activeOffice.address)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="max-w-lg text-[13px] leading-relaxed text-[#6f695e] underline decoration-primary/50 underline-offset-4 hover:text-heading sm:text-sm sm:leading-7"
+                                    >
                                         {activeOffice.address}
-                                    </p>
+                                        <ArrowUpRight size={14} aria-hidden="true" className="ml-1 inline" />
+                                    </a>
 
                                 </div>
 

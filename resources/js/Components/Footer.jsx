@@ -27,8 +27,8 @@ const contactDetails = [
     {
         icon: Mail,
         label: "Email Address",
-        value: "info@jksons.com",
-        href: "mailto:info@jksons.com",
+        value: "info@jk-son.com",
+        href: "mailto:info@jk-son.com",
     },
     {
         icon: Phone,

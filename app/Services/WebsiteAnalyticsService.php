@@ -22,7 +22,7 @@ class WebsiteAnalyticsService
             '/' => ['page_name' => 'Home', 'route_name' => 'home', 'path' => '/'],
             '/our-brand-story' => ['page_name' => 'About', 'route_name' => 'about', 'path' => '/our-brand-story'],
             '/products' => ['page_name' => 'Products', 'route_name' => 'products', 'path' => '/products'],
-            '/Services' => ['page_name' => 'Services', 'route_name' => 'services', 'path' => '/Services'],
+            '/services' => ['page_name' => 'Services', 'route_name' => 'services', 'path' => '/services'],
             '/contact' => ['page_name' => 'Contact', 'route_name' => 'contact', 'path' => '/contact'],
             '/blogs' => ['page_name' => 'Blogs', 'route_name' => 'blogs.index', 'path' => '/blogs'],
         ];
@@ -250,7 +250,7 @@ class WebsiteAnalyticsService
 
         if ($search !== '') {
             $needle = strtolower($search);
-            $rows = $rows->filter(fn(array $row): bool => str_contains(strtolower($row['page_name']), $needle)
+            $rows = $rows->filter(fn (array $row): bool => str_contains(strtolower($row['page_name']), $needle)
                 || str_contains(strtolower($row['path']), $needle)
                 || str_contains(strtolower($row['route_name']), $needle));
         }
@@ -271,7 +271,7 @@ class WebsiteAnalyticsService
      */
     public function getPageDetails(string $path, array $range): array
     {
-        $normalized = '/' . ltrim($path, '/');
+        $normalized = '/'.ltrim($path, '/');
         if ($normalized !== '/') {
             $normalized = rtrim($normalized, '/');
         }
@@ -322,7 +322,7 @@ class WebsiteAnalyticsService
             ->get();
 
         $total = max(1, $rows->sum('views'));
-        $distribution = $rows->map(fn($row): array => [
+        $distribution = $rows->map(fn ($row): array => [
             'name' => $row->name ?: 'Unknown',
             'views' => (int) $row->views,
             'sessions' => (int) $row->sessions,
@@ -345,7 +345,7 @@ class WebsiteAnalyticsService
             ->get();
 
         $totalDevices = max(1, $deviceRows->sum('views'));
-        $devices = $deviceRows->map(fn($row): array => [
+        $devices = $deviceRows->map(fn ($row): array => [
             'name' => $row->name ?: 'Unknown',
             'views' => (int) $row->views,
             'sessions' => (int) $row->sessions,
@@ -359,7 +359,7 @@ class WebsiteAnalyticsService
             ->get();
 
         $totalOs = max(1, $osRows->sum('views'));
-        $operatingSystems = $osRows->map(fn($row): array => [
+        $operatingSystems = $osRows->map(fn ($row): array => [
             'name' => $row->name ?: 'Unknown',
             'views' => (int) $row->views,
             'sessions' => (int) $row->sessions,
@@ -389,7 +389,7 @@ class WebsiteAnalyticsService
             ->get();
 
         $total = max(1, $rows->sum('views'));
-        $countries = $rows->map(fn($row): array => [
+        $countries = $rows->map(fn ($row): array => [
             'country_code' => $row->country_code ?: 'Unknown',
             'country_name' => $row->country_name ?: 'Unknown',
             'region' => $row->region,
@@ -518,7 +518,7 @@ class WebsiteAnalyticsService
             ->orderByDesc('last_activity_at')
             ->limit(50)
             ->get()
-            ->map(fn(AnalyticsSession $s): array => [
+            ->map(fn (AnalyticsSession $s): array => [
                 'id' => $s->id,
                 'session_id' => substr($s->session_id, 0, 12),
                 'last_path' => $s->last_path,
@@ -564,8 +564,8 @@ class WebsiteAnalyticsService
         return PageView::query()
             ->where('viewed_at', '>=', now()->subWeeks(7)->startOfWeek())->orderBy('viewed_at')
             ->get(['viewed_at', 'session_id'])
-            ->groupBy(fn(PageView $pv): string => $pv->viewed_at->startOfWeek()->format('M d'))
-            ->map(fn($group, string $week): array => [
+            ->groupBy(fn (PageView $pv): string => $pv->viewed_at->startOfWeek()->format('M d'))
+            ->map(fn ($group, string $week): array => [
                 'week' => $week,
                 'views' => $group->count(),
                 'sessions' => $group->pluck('session_id')->unique()->count(),
@@ -578,8 +578,8 @@ class WebsiteAnalyticsService
         return PageView::query()
             ->where('viewed_at', '>=', now()->subMonthsNoOverflow(11)->startOfMonth())->orderBy('viewed_at')
             ->get(['viewed_at', 'session_id'])
-            ->groupBy(fn(PageView $pv): string => $pv->viewed_at->format('M Y'))
-            ->map(fn($group, string $month): array => [
+            ->groupBy(fn (PageView $pv): string => $pv->viewed_at->format('M Y'))
+            ->map(fn ($group, string $month): array => [
                 'month' => $month,
                 'views' => $group->count(),
                 'sessions' => $group->pluck('session_id')->unique()->count(),
@@ -595,13 +595,13 @@ class WebsiteAnalyticsService
     {
         $counts = $this->applyRange(PageView::query(), 'viewed_at', $range)
             ->get(['viewed_at'])
-            ->groupBy(fn(PageView $pv): int => (int) $pv->viewed_at->format('G'))
+            ->groupBy(fn (PageView $pv): int => (int) $pv->viewed_at->format('G'))
             ->map->count();
 
         $hours = [];
         for ($h = 0; $h < 24; $h++) {
             $hours[] = [
-                'hour' => str_pad((string) $h, 2, '0', STR_PAD_LEFT) . ':00',
+                'hour' => str_pad((string) $h, 2, '0', STR_PAD_LEFT).':00',
                 'views' => (int) ($counts->get($h) ?? 0),
             ];
         }
@@ -644,6 +644,7 @@ class WebsiteAnalyticsService
             'offices' => $query->where('event_type', 'office_select'),
             default => $query->whereNotIn('event_type', ['conversion', 'pageview']),
         };
+
         return [
             'total' => (clone $query)->count(),
             'targets' => (clone $query)->select('target_key', 'event_type', DB::raw('MAX(label) as label'), DB::raw('COUNT(*) as total'))->groupBy('target_key', 'event_type')->orderByDesc('total')->limit(100)->get(),
@@ -661,6 +662,7 @@ class WebsiteAnalyticsService
             $q->selectRaw('1')->from('analytics_sessions as history')->whereColumn('history.visitor_hash', 'v.visitor_hash')->whereColumn('history.started_at', '<', 'v.first_in_range');
         })->count();
         $unique = (clone $sessions)->whereNotNull('visitor_hash')->distinct()->count('visitor_hash');
+
         return ['sessions' => (clone $sessions)->count(), 'unique_browsers' => $unique, 'returning_browsers' => $returning, 'new_browsers' => max(0, $unique - $returning), 'avg_engagement' => round((float) (clone $views)->avg('engagement_seconds'), 1), 'pages' => $this->getPagesBreakdown($range)['rows']];
     }
 

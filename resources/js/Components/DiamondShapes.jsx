@@ -20,7 +20,8 @@ export default function DiamondShapes({ diamondShapes }) {
                     <img
                         src={roundD}
                         alt=""
-                        srcSet=""
+                        loading="lazy"
+                        decoding="async"
                         className="max-w-full"
                     />
                 );
@@ -30,7 +31,8 @@ export default function DiamondShapes({ diamondShapes }) {
                     <img
                         src={ovalD}
                         alt=""
-                        srcSet=""
+                        loading="lazy"
+                        decoding="async"
                         className="max-w-full"
                     />
                 );
@@ -40,7 +42,8 @@ export default function DiamondShapes({ diamondShapes }) {
                     <img
                         src={emeraldD}
                         alt=""
-                        srcSet=""
+                        loading="lazy"
+                        decoding="async"
                         className="max-w-full"
                     />
                 );
@@ -50,7 +53,8 @@ export default function DiamondShapes({ diamondShapes }) {
                     <img
                         src={pearD}
                         alt=""
-                        srcSet=""
+                        loading="lazy"
+                        decoding="async"
                         className="max-w-full"
                     />
                 );
@@ -60,7 +64,8 @@ export default function DiamondShapes({ diamondShapes }) {
                     <img
                         src={chushionD}
                         alt=""
-                        srcSet=""
+                        loading="lazy"
+                        decoding="async"
                         className="max-w-full"
                     />
                 );
@@ -70,7 +75,8 @@ export default function DiamondShapes({ diamondShapes }) {
                     <img
                         src={heartD}
                         alt=""
-                        srcSet=""
+                        loading="lazy"
+                        decoding="async"
                         className="mb-5 max-w-full"
                     />
                 );

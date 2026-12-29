@@ -1,6 +1,30 @@
 @import 'tailwindcss';
+@import './fonts/fonts.css';
 @import './theme.css';
 @custom-variant dark (&:where(.dark, .dark *));
+
+@layer utilities {
+  .home-details > *,
+  .hero-film,
+  .diamond-journey {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 680px;
+  }
+
+  .hero-film {
+    contain-intrinsic-block-size: auto 450px;
+  }
+
+  .diamond-journey {
+    contain-intrinsic-block-size: auto 220svh;
+  }
+
+  @media (min-width: 48rem) {
+    .diamond-journey {
+      contain-intrinsic-block-size: auto 320svh;
+    }
+  }
+}
 
 @layer base {
   body {

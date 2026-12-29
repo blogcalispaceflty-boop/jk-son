@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { useInView } from 'framer-motion';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -33,6 +34,7 @@ const ScrollExpand = ({
   const rootRef = useRef(null);
   const trackRef = useRef(null);
   const stageRef = useRef(null);
+  const stageInView = useInView(stageRef, { once: true, margin: '200px' });
   const frameRef = useRef(null);
   const mediaRef = useRef(null);
   const titleRef = useRef(null);
@@ -188,7 +190,8 @@ const ScrollExpand = ({
       <video
         ref={mediaRef}
         className="absolute inset-0 w-full h-full object-cover origin-center select-none [will-change:transform]"
-        src={src}
+        src={stageInView ? src : undefined}
+        preload="none"
         poster={poster}
         autoPlay
         muted

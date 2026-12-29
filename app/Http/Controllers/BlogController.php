@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Blog;
 use App\Models\BlogView;
+use App\Services\WcmsSeoService;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class BlogController extends Controller
 {
-    public function index()
+    public function __construct(public WcmsSeoService $seo) {}
+
+    public function index(): Response
     {
         $blogs = Blog::visible()
             ->with('creator:id,name')
@@ -19,10 +23,11 @@ class BlogController extends Controller
 
         return Inertia::render('Blogs/Index', [
             'blogs' => $blogs,
+            'seo' => fn (): ?array => $this->seo->metadata('blogs.index', page: $blogs->currentPage()),
         ]);
     }
 
-    public function show($slug)
+    public function show(string $slug): Response
     {
         $blog = Blog::visible()
             ->where('slug', $slug)
@@ -73,6 +78,7 @@ class BlogController extends Controller
 
         return Inertia::render('Blogs/Show', [
             'blog' => $blog,
+            'seo' => fn (): ?array => $this->seo->metadata('blogs.show', $blog),
             'likeCount' => $likeCount,
             'commentCount' => $commentCount,
             'userLiked' => $userLiked,

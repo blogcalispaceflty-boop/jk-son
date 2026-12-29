@@ -2,15 +2,15 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\SeoPage;
+use App\Services\WcmsSeoService;
 use App\Services\WcmsSettingsService;
+use Database\Seeders\AnalyticsPermissionSeeder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
-    public function __construct(public WcmsSettingsService $wcms) {}
+    public function __construct(public WcmsSettingsService $wcms, public WcmsSeoService $seo) {}
 
     /**
      * The root template that's loaded on the first page visit.
@@ -20,6 +20,8 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    protected $withoutSsr = ['admin/*', 'marketing/*', 'login', 'register'];
 
     /**
      * Determines the current asset version.
@@ -57,7 +59,7 @@ class HandleInertiaRequests extends Middleware
                         'role' => $request->user()->role,
                         'is_admin' => (bool) $request->user()->is_admin,
                         'permissions' => $request->user()->isAdmin()
-                            ? \Database\Seeders\AnalyticsPermissionSeeder::PERMISSIONS
+                            ? AnalyticsPermissionSeeder::PERMISSIONS
                             : (method_exists($request->user(), 'getAllPermissions')
                                 ? $request->user()->getAllPermissions()->pluck('name')->values()->all()
                                 : []),
@@ -65,36 +67,8 @@ class HandleInertiaRequests extends Middleware
                     : null,
             ],
 
-            'wcms' => fn (): array => [
-                'social' => $this->wcms->getSocial(),
-                'seo' => $this->resolveSeoForRequest($request),
-            ],
+            'wcms' => fn (): array => ['social' => $this->wcms->getSocial()],
+            'seo' => fn (): ?array => $this->seo->metadata($request->route()?->getName() ?? ''),
         ];
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    private function resolveSeoForRequest(Request $request): ?array
-    {
-        if (! Schema::hasTable('seo_pages')) {
-            return null;
-        }
-
-        $path = '/'.ltrim($request->getPathInfo(), '/');
-        if ($path !== '/') {
-            $path = rtrim($path, '/');
-        }
-
-        $seo = SeoPage::query()->where('path', $path)->first();
-
-        return $seo ? [
-            'meta_title' => $seo->meta_title,
-            'meta_description' => $seo->meta_description,
-            'keywords' => $seo->keywords,
-            'og_image_path' => $seo->og_image_path,
-            'canonical_url' => $seo->canonical_url,
-            'robots' => $seo->robots,
-        ] : null;
     }
 }

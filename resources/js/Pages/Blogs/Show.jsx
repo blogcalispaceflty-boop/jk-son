@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import { Link, router, useForm, usePage } from "@inertiajs/react";
-import SEO from "@/Components/SEO";
 import {
     ArrowLeft,
     ArrowRight,
@@ -57,52 +56,7 @@ export default function Show({
 }) {
     const { auth, flash } = usePage().props;
     const user = auth?.user;
-
-    const seoTitle =
-        blog?.seo_title?.trim() ||
-        (blog?.title ? `${blog.title} | JK Sons` : "JK Sons | Stories & Insights");
-
-    const seoDescription =
-        blog?.seo_description?.trim() ||
-        blog?.meta_description?.trim() ||
-        blog?.excerpt?.trim() ||
-        "Explore natural diamond insights and education from JK Sons.";
-
-    const seoKeywords =
-        blog?.seo_keywords?.trim() ||
-        blog?.meta_keywords?.trim() ||
-        "JK Sons, Natural Diamonds";
-
-    const canonicalUrl = blog?.slug
-        ? `https://www.jk-son.com/blogs/${blog.slug}`
-        : "https://www.jk-son.com/blogs";
-
     const featuredImage = imageUrl(blog?.featured_image || blog?.image_url);
-    const featuredImageUrl = featuredImage
-        ? new URL(featuredImage, canonicalUrl).href
-        : null;
-
-    const blogSchema = {
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        headline: blog?.title || seoTitle,
-        description: seoDescription,
-        ...(featuredImageUrl ? { image: featuredImageUrl } : {}),
-        ...(blog?.published_at ? { datePublished: blog.published_at } : {}),
-        ...(blog?.updated_at ? { dateModified: blog.updated_at } : {}),
-        author: {
-            "@type": "Organization",
-            name: "JK Sons",
-        },
-        publisher: {
-            "@type": "Organization",
-            name: "JK Sons",
-        },
-        mainEntityOfPage: {
-            "@type": "WebPage",
-            "@id": canonicalUrl,
-        },
-    };
 
     const [liked, setLiked] = useState(Boolean(userLiked));
     const [likes, setLikes] = useState(Number(likeCount || 0));
@@ -220,15 +174,6 @@ export default function Show({
 
     return (
         <>
-            <SEO
-                title={seoTitle}
-                description={seoDescription}
-                keywords={seoKeywords}
-                url={canonicalUrl}
-                image={featuredImageUrl}
-                type="article"
-                schema={blogSchema}
-            />
 
             <main className="min-h-screen bg-background text-heading">
 

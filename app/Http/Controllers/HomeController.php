@@ -13,12 +13,6 @@ class HomeController extends Controller
     public function index(): Response
     {
         return Inertia::render('Home', [
-            'heroData' => [
-                'tag' => 'OUR BUSINESS',
-                'title' => 'WE PATTERNED FOR PRECISION',
-                'subtitle' => "NATURE'S RAREST, TRANSMUTED INTO RADIANT BRILLIANCE",
-                'caption' => 'Polished perfection, the epitome of beauty',
-            ],
             'valueBadges' => [
                 ['id' => 1, 'title' => 'ETHICAL SOURCING', 'icon' => 'Gem'],
                 ['id' => 2, 'title' => 'SUSTAINABLE PRACTICES', 'icon' => 'Leaf'],

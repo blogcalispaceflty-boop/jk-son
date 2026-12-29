@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion, MotionConfig } from "framer-motion";
+import { motion, useInView, useReducedMotion, MotionConfig } from "framer-motion";
 import { ArrowUpRight, Gem, RotateCcw, MapPin, Globe2, Clock3, ChevronRight, Search, X } from "lucide-react";
-import "maplibre-gl/dist/maplibre-gl.css";
 import bundledWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import ScrollFloat from "./reactBits/ScrollFloat";
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
@@ -400,6 +399,7 @@ export default function GlobalPresence({locations, logoSrc = defaultLogoSrc}) {
     const [lines,setLines]=useState(true);
     const pending=useRef(null);
     const host=useRef(null);
+    const mapInView = useInView(host, { once: true, margin: "200px" });
     const controls=useRef(null);
     const [active,setActive]=useState(null);
     const [{loading,error},setStatus]=useState({loading:true,error:""});
@@ -420,10 +420,15 @@ export default function GlobalPresence({locations, logoSrc = defaultLogoSrc}) {
     };
 
     useEffect(()=>{
+        if (!mapInView) return;
+
         let stopped=false, map, observer, stopHealth;
         if(!cities[pending.current]) {pending.current=null;setActive(null);}
         setStatus({loading:true,error:""});
-        import("maplibre-gl").then(module=>{
+        Promise.all([
+            import("maplibre-gl"),
+            import("maplibre-gl/dist/maplibre-gl.css"),
+        ]).then(([module])=>{
             if(stopped) return;
             const ml=module.default || module;
             const configureWorker=module.setWorkerUrl || ml.setWorkerUrl;
@@ -562,7 +567,7 @@ export default function GlobalPresence({locations, logoSrc = defaultLogoSrc}) {
             setStatus({loading:false,error:"The map could not start. Retry or open a city map directly."});
         });
         return ()=>{stopped=true;observer?.disconnect();stopHealth?.();controls.current=null;map?.remove()};
-    },[cities,reduce,retry,logoSrc]);
+    },[cities,reduce,retry,logoSrc,mapInView]);
 
     return <MotionConfig reducedMotion="user">
         <section id="sustainability" aria-label="JK Sons global presence" className="jk-network bg-background py-12 text-text lg:py-20" data-routes={lines}>

@@ -23,7 +23,7 @@ use App\Http\Controllers\MarketingTeam\DashboardController as MarketingDashboard
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-require __DIR__ . '/analytics.php';
+require __DIR__.'/analytics.php';
 
 use App\Http\Controllers\AnalyticsConsentController;
 
@@ -311,6 +311,7 @@ Route::get('/blogs/{slug}', [
     PublicBlogController::class,
     'show',
 ])->name('blogs.show');
+Route::permanentRedirect('/blog', '/blogs');
 
 /*
 |--------------------------------------------------------------------------
@@ -342,6 +343,7 @@ Route::get('/our-brand-story', function () {
         ],
     ]);
 })->name('about');
+Route::permanentRedirect('/about', '/our-brand-story');
 
 /*
 |--------------------------------------------------------------------------
@@ -363,9 +365,10 @@ Route::post('/contact-inquiry', [ContactInquiryController::class, 'store'])
 |--------------------------------------------------------------------------
 */
 
-Route::get('/Services', function () {
+Route::get('/services', function () {
     return Inertia::render('Services');
 })->name('services');
+Route::permanentRedirect('/Services', '/services');
 
 /*
 |--------------------------------------------------------------------------

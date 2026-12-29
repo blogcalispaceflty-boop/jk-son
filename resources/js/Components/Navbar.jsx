@@ -77,7 +77,7 @@ const navItems = [
     },
     {
         label: "Services",
-        path: "/Services",
+        path: "/services",
         previewImage: servicesPreview,
         eyebrow: "OUR EXPERTISE",
         description: "Craftsmanship and precision at every stage.",
@@ -269,7 +269,7 @@ function useNavState() {
             },
             {
                 terms: ["service", "services"],
-                path: "/Services",
+                path: "/services",
             },
             {
                 terms: ["about", "brand", "company", "history", "heritage"],
@@ -818,7 +818,7 @@ export function NavbarSplit() {
         <>
            
             <motion.header
-                initial={reduce ? false : { y: "-120%" }}
+                initial={false}
                 animate={{ y: nav.hidden ? "-120%" : 0 }}
                 transition={{ duration: reduce ? 0 : 0.45, ease }}
                 className="pointer-events-none fixed inset-x-0 top-0 z-[120]"

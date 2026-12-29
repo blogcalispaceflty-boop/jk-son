@@ -1,6 +1,5 @@
 import React from "react";
 import { Link } from "@inertiajs/react";
-import SEO from "@/Components/SEO";
 import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Heart, MessageCircle, Gem, BookOpen } from "lucide-react";
 import ScrollFloat from "../../Components/reactBits/ScrollFloat";
 
@@ -115,21 +114,6 @@ export default function Index({ blogs }) {
     const blogItems = Array.isArray(blogs?.data) ? blogs.data : Array.isArray(blogs) ? blogs : [];
     return (
         <>
-            <SEO
-                title="Diamond Insights, Education & Industry Updates | JK Sons"
-                description="Explore diamond education, natural diamond insights, cutting and polishing techniques, diamond shapes and industry updates from JK Sons."
-                keywords={[
-                    "Diamond blog",
-                    "Diamond education",
-                    "Natural diamond insights",
-                    "Diamond industry updates",
-                    "Diamond shapes guide",
-                    "Diamond craftsmanship",
-                    "Diamond quality",
-                ]}
-                url="https://www.jk-son.com/blog"
-                image="https://www.jk-son.com/images/seo/blog.webp"
-            />
             <main className="min-h-screen bg-background text-heading">
                 <section id="blogs" className="relative isolate overflow-hidden border-b border-secondary/50 bg-secondary/10">
                     <svg aria-hidden="true" viewBox="0 0 500 500" className="pointer-events-none absolute -right-24 top-1/2 -z-10 w-[420px] -translate-y-1/2 opacity-40 md:right-0 md:w-[550px]"><path d="M250 25L475 250L250 475L25 250Z M250 65L435 250L250 435L65 250Z M250 25V475M25 250H475M65 250L250 145L435 250L250 355Z M250 65L150 250L250 435L350 250Z" className="fill-none stroke-accent/40" strokeWidth="1" /></svg>

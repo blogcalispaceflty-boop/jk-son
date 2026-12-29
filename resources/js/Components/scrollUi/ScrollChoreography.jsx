@@ -4,7 +4,7 @@ import { motion, useScroll, useSpring, useTransform, useReducedMotion } from "fr
 import diamondOrigin from "../../../image/diamondOrigin.webp";
 import diamondBrilliance from "../../../image/diamondBrilliance.webp";
 import diamondCraft from "../../../image/diamondCraft.webp";
-import diamondCollection from "../../../image/diamondCollection.webp";
+import diamondCollection from "../../../image/diamondCollection-640.webp";
 
 const heroImages = {
     topLeft: diamondOrigin,
@@ -26,7 +26,7 @@ function Tile({ tile, src, progress }) {
     const scale = useTransform(progress, [0, .55], [1, 1.15]);
     return (
         <motion.figure style={{ x, y, opacity }} className={`absolute isolate overflow-hidden border border-primary/50 bg-heading shadow-xl ${tile.position}`}>
-            <motion.img src={src} alt={tile.alt} style={{ scale }} className="absolute inset-0 h-full w-full object-cover" />
+            <motion.img loading="lazy" decoding="async" src={src} alt={tile.alt} style={{ scale }} className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
             <figcaption className="absolute inset-x-2 bottom-3 text-center text-[8px] font-medium uppercase tracking-[.16em] text-white sm:text-[10px]">{tile.label}</figcaption>
         </motion.figure>
@@ -55,11 +55,11 @@ function Finale({ lineWidth }) {
 function StaticJourney({ images, className }) {
     return <section className={`bg-background py-10 ${className}`}>
         <div className="mx-auto grid max-w-5xl grid-cols-2 gap-3 px-5">
-            {tiles.map(tile => <figure key={tile.key} className="relative aspect-[4/3] overflow-hidden rounded-tr-[40px] rounded-bl-[20px] border border-primary/40"><img src={images[tile.key]} alt={tile.alt} className="h-full w-full object-cover" /><figcaption className="absolute inset-x-0 bottom-0 bg-black/60 p-2 text-center text-xs text-white">{tile.label}</figcaption></figure>)}
-            <img src={images.topRight} alt="Natural diamonds" className="aspect-[4/3] h-full w-full rounded-tl-[40px] rounded-br-[20px] object-cover" />
+            {tiles.map(tile => <figure key={tile.key} className="relative aspect-[4/3] overflow-hidden rounded-tr-[40px] rounded-bl-[20px] border border-primary/40"><img loading="lazy" decoding="async" src={images[tile.key]} alt={tile.alt} className="h-full w-full object-cover" /><figcaption className="absolute inset-x-0 bottom-0 bg-black/60 p-2 text-center text-xs text-white">{tile.label}</figcaption></figure>)}
+            <img loading="lazy" decoding="async" src={images.topRight} alt="Natural diamonds" className="aspect-[4/3] h-full w-full rounded-tl-[40px] rounded-br-[20px] object-cover" />
         </div>
         <div className="py-10"><Intro /></div>
-        <div className="relative isolate flex min-h-[420px] items-center justify-center overflow-hidden bg-heading"><img src={images.topRight} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" /><div className="absolute inset-0 -z-10 bg-black/65" /><Finale lineWidth="100%" /></div>
+        <div className="relative isolate flex min-h-[420px] items-center justify-center overflow-hidden bg-heading"><img loading="lazy" decoding="async" src={images.topRight} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" /><div className="absolute inset-0 -z-10 bg-black/65" /><Finale lineWidth="100%" /></div>
     </section>;
 }
 
@@ -95,7 +95,7 @@ function AnimatedJourney({ images, className }) {
                 {tiles.map(tile => <Tile key={tile.key} tile={tile} src={images[tile.key]} progress={progress} />)}
                 <motion.div style={{ opacity: introOpacity, y: introY }} className="pointer-events-none absolute inset-x-0 top-[29%] z-10 flex h-[42%] items-center justify-center md:inset-x-[23%] md:top-[25%] md:h-[50%]"><Intro /></motion.div>
                 <motion.figure style={{ right, top, width: frameWidth, height: frameHeight, borderTopLeftRadius: radius, borderBottomRightRadius: radius }} className="absolute z-20 isolate overflow-hidden bg-heading shadow-xl">
-                    <img src={images.topRight} alt="JK Sons Natural Diamonds" className="absolute inset-0 h-full w-full object-cover object-center" />
+                    <img loading="lazy" decoding="async" src={images.topRight} alt="JK Sons Natural Diamonds" className="absolute inset-0 h-full w-full object-cover object-center" />
                     <motion.div style={{ opacity: overlay }} className="absolute inset-0 bg-black" />
                     <motion.div style={{ opacity: labelOpacity }} className="absolute inset-0 border border-primary/60"><span className="absolute inset-x-2 bottom-3 text-center text-[8px] uppercase tracking-[.16em] text-white sm:text-[10px]">Timeless Brilliance</span></motion.div>
                     <motion.div style={{ opacity: finaleOpacity, y: finaleY }} className="pointer-events-none absolute inset-0 flex items-center justify-center"><Finale lineWidth={lineWidth} /></motion.div>

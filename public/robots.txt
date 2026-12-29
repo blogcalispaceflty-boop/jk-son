@@ -3,7 +3,6 @@ Allow: /
 
 Disallow: /admin/
 Disallow: /api/
-Disallow: /login
-Disallow: /register
+Disallow: /marketing/
 
 Sitemap: https://www.jk-son.com/sitemap.xml

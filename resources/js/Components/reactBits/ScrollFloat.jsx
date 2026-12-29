@@ -1,8 +1,5 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useInView, useReducedMotion } from "framer-motion";
 
 const splitNode = (node, keyPrefix = "sf") => {
     if (node == null || node === false) return null;
@@ -78,6 +75,8 @@ const ScrollFloat = ({
     ...rest
 }) => {
     const containerRef = useRef(null);
+    const inView = useInView(containerRef, { once: true, margin: "300px" });
+    const reduceMotion = useReducedMotion();
 
     const splitText = useMemo(() => {
         return splitNode(children);
@@ -85,46 +84,56 @@ const ScrollFloat = ({
 
     useEffect(() => {
         const el = containerRef.current;
-        if (!el) return;
+        if (!el || !inView || reduceMotion) return;
 
         const scroller = scrollContainerRef?.current || window;
         const chars = el.querySelectorAll(".scroll-float-char");
 
         if (!chars || chars.length === 0) return;
 
-        const animation = gsap.fromTo(
-            chars,
-            {
-                willChange: "opacity, transform",
-                opacity: 0,
-                yPercent: 120,
-                scaleY: 2.3,
-                scaleX: 0.7,
-                transformOrigin: "50% 0%",
-            },
-            {
-                duration: animationDuration,
-                ease,
-                opacity: 1,
-                yPercent: 0,
-                scaleY: 1,
-                scaleX: 1,
-                stagger,
-                scrollTrigger: {
-                    trigger: el,
-                    scroller,
-                    start: scrollStart,
-                    end: scrollEnd,
-                    scrub: true,
+        let cancelled = false;
+        let animation;
+        Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
+            if (cancelled) return;
+
+            gsap.registerPlugin(ScrollTrigger);
+            animation = gsap.fromTo(
+                chars,
+                {
+                    willChange: "opacity, transform",
+                    opacity: 0,
+                    yPercent: 120,
+                    scaleY: 2.3,
+                    scaleX: 0.7,
+                    transformOrigin: "50% 0%",
                 },
-            }
-        );
+                {
+                    duration: animationDuration,
+                    ease,
+                    opacity: 1,
+                    yPercent: 0,
+                    scaleY: 1,
+                    scaleX: 1,
+                    stagger,
+                    scrollTrigger: {
+                        trigger: el,
+                        scroller,
+                        start: scrollStart,
+                        end: scrollEnd,
+                        scrub: true,
+                    },
+                }
+            );
+        }).catch(() => {});
 
         return () => {
-            animation.scrollTrigger?.kill();
-            animation.kill();
+            cancelled = true;
+            animation?.scrollTrigger?.kill();
+            animation?.kill();
         };
     }, [
+        inView,
+        reduceMotion,
         scrollContainerRef,
         animationDuration,
         ease,

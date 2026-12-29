@@ -4,15 +4,36 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title inertia>JK Sons | Natural Polished Diamonds & Legacy Merchant</title>
+    @php($seo = $page['props']['seo'] ?? null)
+    <x-inertia::head>
+        <title data-inertia="">{{ $seo['title'] ?? 'JK Sons' }}</title>
+        @foreach ($seo['meta'] ?? ['robots' => 'noindex, follow'] as $key => $content)
+            @if (str_starts_with($key, 'og:'))
+                <meta data-inertia="{{ $key }}" property="{{ $key }}" content="{{ $content }}">
+            @else
+                <meta data-inertia="{{ $key }}" name="{{ $key }}" content="{{ $content }}">
+            @endif
+        @endforeach
+        @if ($seo)
+            <link data-inertia="canonical" rel="canonical" href="{{ $seo['canonical'] }}">
+            @if ($seo['schema'])
+                <script data-inertia="schema" type="application/ld+json">{!! json_encode($seo['schema'], JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) !!}</script>
+            @endif
+        @endif
+    </x-inertia::head>
 
-    <!-- Google Fonts: Cormorant Garamond & Manrope -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600;1,700&family=Manrope:wght@300;400;500;600;700&family=Great+Vibes&display=swap"
-        rel="stylesheet">
-        
+    @if (($page['component'] ?? null) === 'Home')
+        <link rel="preload" as="image" fetchpriority="high" imagesizes="(min-width: 1024px) 57vw, 100vw"
+            imagesrcset="{{ Vite::asset('resources/image/d10-768.webp') }} 768w, {{ Vite::asset('resources/image/d10-1280.webp') }} 1280w, {{ Vite::asset('resources/image/d10.webp') }} 2048w">
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+            href="{{ Vite::asset('resources/css/fonts/cormorant-garamond-normal-latin.woff2') }}">
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+            href="{{ Vite::asset('resources/css/fonts/cormorant-garamond-italic-latin.woff2') }}">
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+            href="{{ Vite::asset('resources/css/fonts/manrope-normal-latin.woff2') }}">
+        <link rel="modulepreload" href="{{ Vite::asset('resources/js/Pages/Home.jsx') }}">
+    @endif
+
     <script>
         (function() {
             try {
@@ -32,7 +53,6 @@
 
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
-    @inertiaHead
 </head>
 
 <body

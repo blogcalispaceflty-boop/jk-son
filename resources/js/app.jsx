@@ -1,12 +1,6 @@
-import React from "react";
-import { createRoot } from "react-dom/client";
 import { createInertiaApp, router } from "@inertiajs/react";
-import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers";
 import { ThemeProvider } from "./Contexts/ThemeContext";
-import Navbar from "./Components/Navbar";
-import Footer from "./Components/Footer";
-
-const appName = import.meta.env.VITE_APP_NAME || "JK Sons";
+import { inertiaOptions } from "./inertiaOptions";
 
 function getAnalyticsSessionId() {
     try {
@@ -67,44 +61,6 @@ if (typeof window !== "undefined") {
 }
 
 createInertiaApp({
-    title: (title) =>
-        title ? (title.includes("JK Sons") ? title : `${title} - ${appName}`) : appName,
-
-    resolve: async (name) => {
-        const page = await resolvePageComponent(
-            `./Pages/${name}.jsx`,
-            import.meta.glob("./Pages/**/*.jsx")
-        );
-
-        const isDashboardOrAuth =
-            name.startsWith("Admin/") ||
-            name.startsWith("MarketingTeam/") ||
-            name.startsWith("Auth/");
-
-        if (!isDashboardOrAuth) {
-            page.default.layout =
-                page.default.layout ||
-                ((pageElement) => (
-                    <>
-                        <Navbar />
-                        {pageElement}
-                        <Footer />
-                    </>
-                ));
-        }
-
-        return page;
-    },
-
-    setup({ el, App, props }) {
-        createRoot(el).render(
-            <ThemeProvider>
-                <App {...props} />
-            </ThemeProvider>
-        );
-    },
-
-    progress: {
-        color: "var(--color-primary)",
-    },
+    ...inertiaOptions,
+    withApp: (app) => <ThemeProvider>{app}</ThemeProvider>,
 });

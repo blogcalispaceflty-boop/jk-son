@@ -1,8 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
-import logo from "../../image/logo2.webp";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 
 import {
-    AnimatePresence,
     motion,
     useMotionValue,
     useReducedMotion,
@@ -14,25 +12,20 @@ import {
 import {
     ArrowUpRight,
     Play,
-    Pause,
     ChevronDown,
 } from "lucide-react";
 
 import heroimg from "../../image/d10.webp";
-import heroimg1 from "../../image/roundD.webp";
+import heroMobile from "../../image/d10-768.webp";
+import heroMedium from "../../image/d10-1280.webp";
+import heroimg1 from "../../image/roundD-560.webp";
 
-import d13 from "../../image/d13.webp";
-import d8 from "../../image/d8.webp";
-import d6 from "../../image/d6.webp";
-import d3 from "../../image/d3.webp";
-import d11 from "../../image/fancy-shapes.webp";
 
 import ScrollChoreography from '../Components/scrollUi/ScrollChoreography.jsx'
 
 
 const ease = [0.16, 1, 0.3, 1];
 
-const TILES = [d3, d8, d6, d13, d11];
 
 function CurvedArtwork({ visible }) {
     const reduced = useReducedMotion();
@@ -120,11 +113,7 @@ function FloatingDiamond({ visible, scrollY, mouseX, mouseY }) {
         >
             <motion.div
                 className="relative"
-                initial={
-                    reduce
-                        ? false
-                        : { opacity: 0, scale: 0.65, y: 25 }
-                }
+                initial={false}
                 animate={
                     visible
                         ? { opacity: 1, scale: 1, y: 0 }
@@ -292,19 +281,11 @@ function FloatingDiamond({ visible, scrollY, mouseX, mouseY }) {
     );
 }
 
-export default function HeroSection({ skipLoader = false }) {
+export default function HeroSection({ onExploreDiamonds }) {
     const reduce = useReducedMotion();
-    const instant = reduce || skipLoader;
 
     const heroRef = useRef(null);
-    const videoRef = useRef(null);
-
-    const [loading, setLoading] = useState(!instant);
-    const [heroVisible, setHeroVisible] = useState(instant);
-    const [count, setCount] = useState(instant ? 100 : 0);
-    const [isPlaying, setIsPlaying] = useState(false);
-    const loaderProgress = useMotionValue(instant ? 1 : 0);
-    const [loaderExited, setLoaderExited] = useState(instant);
+    const [filmRequested, setFilmRequested] = useState(false);
 
     const mouseX = useMotionValue(0);
     const mouseY = useMotionValue(0);
@@ -429,71 +410,14 @@ export default function HeroSection({ skipLoader = false }) {
         };
     }, [mouseX, mouseY, reduce]);
 
-    useEffect(() => {
-        if (instant) {
-            loaderProgress.set(1);
-            setCount(100);
-            setHeroVisible(true);
-            setLoading(false);
-            setLoaderExited(true);
-            return;
-        }
-
-        let raf;
-        let finish;
-        let lastCount = -1;
-        let cancelled = false;
-        const start = performance.now();
-        const duration = 2400;
-
-        const tick = (now) => {
-            if (cancelled) return;
-            const t = Math.min((now - start) / duration, 1);
-            const progress = t * t * (3 - 2 * t);
-            loaderProgress.set(progress);
-            const nextCount = Math.round(progress * 100);
-            if (nextCount !== lastCount) {
-                lastCount = nextCount;
-                setCount(nextCount);
-            }
-            if (t < 1) {
-                raf = requestAnimationFrame(tick);
-            } else {
-                setHeroVisible(true);
-                finish = window.setTimeout(() => setLoading(false), 180);
-            }
-        };
-
-        raf = requestAnimationFrame(tick);
-        return () => {
-            cancelled = true;
-            cancelAnimationFrame(raf);
-            window.clearTimeout(finish);
-        };
-    }, [instant, loaderProgress]);
-
-    const handleLoaderExitComplete = () => {
-        setLoaderExited(true);
-    };
-
-    useEffect(() => {
-        if (loaderExited) return;
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        return () => {
-            document.body.style.overflow = previousOverflow;
-        };
-    }, [loaderExited]);
-
     const scrollToDiamonds = () => {
-        const element =
-            document.getElementById("diamonds");
+        const element = document.getElementById("diamonds");
+        const behavior = reduce ? "auto" : "smooth";
 
         if (element) {
-            element.scrollIntoView({
-                behavior: reduce ? "auto" : "smooth",
-                block: "start",
-            });
+            element.scrollIntoView({ behavior, block: "start" });
+        } else {
+            onExploreDiamonds(behavior);
         }
     };
 
@@ -504,11 +428,9 @@ export default function HeroSection({ skipLoader = false }) {
         y = 30,
         duration = 0.9
     ) => ({
-        initial: reduce ? false : { opacity: 0, y },
+        initial: reduce ? false : { y },
 
-        animate: heroVisible
-            ? { opacity: 1, y: 0 }
-            : { opacity: 0, y },
+        animate: { y: 0 },
 
         transition: {
             duration: reduce ? 0 : duration,
@@ -517,143 +439,12 @@ export default function HeroSection({ skipLoader = false }) {
         },
     });
 
-    const titleLine = (delay = 0) => ({
-        initial: reduce
-            ? false
-            : { opacity: 0, y: 110 },
-
-        animate: heroVisible
-            ? { opacity: 1, y: 0 }
-            : { opacity: 0, y: 110 },
-
-        transition: {
-            duration: reduce ? 0 : 1.1,
-            delay: reduce ? 0 : delay,
-            ease,
-        },
-    });
 
     return (
         <>
-            <AnimatePresence
-                mode="wait"
-                onExitComplete={handleLoaderExitComplete}
-            >
-                {loading && (
-                    <motion.div
-                        key="jk-loader"
-                        className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-amber-100"
-                        initial={{ y: 0, opacity: 1 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={{ y: "-100%", opacity: 0.85 }}
-                        transition={{
-                            duration: reduce ? 0 : 0.95,
-                            ease: [0.76, 0, 0.24, 1],
-                        }}
-                    >
-                        <motion.img
-                            src={logo}
-                            alt="JK Sons"
-                            className="absolute top-[15%] h-auto w-[150px] object-contain sm:w-[180px] md:w-[210px]"
-                            initial={{
-                                opacity: 0,
-                                y: -20,
-                                scale: 0.9,
-                            }}
-                            animate={{
-                                opacity: 1,
-                                y: 0,
-                                scale: 1,
-                            }}
-                            transition={{
-                                duration: reduce ? 0 : 0.9,
-                                ease,
-                            }}
-                        />
-
-                        <svg
-                            viewBox="0 0 1440 700"
-                            preserveAspectRatio="xMidYMid slice"
-                            className="pointer-events-none absolute inset-0 h-full w-full"
-                        >
-                            <motion.path
-                                d="M20 190 C260 330, 520 420, 820 400 S1180 380, 1120 290 S930 250, 960 340 S1250 380, 1430 330"
-                                fill="none"
-                                className="stroke-primary"
-                                strokeWidth="10"
-                                strokeLinecap="round"
-                                initial={{ pathLength: 0 }}
-                                animate={{ pathLength: 1 }}
-                                transition={{
-                                    duration: reduce ? 0 : 2.2,
-                                    ease: "easeInOut",
-                                }}
-                            />
-                        </svg>
-
-                        <div className="relative z-20 flex gap-2 sm:gap-3 md:gap-4">
-                            {TILES.map((src, index) => (
-                                <motion.div
-                                    key={index}
-                                    className="h-[22vw] max-h-[210px] min-h-[100px] w-[16vw] max-w-[150px] min-w-[60px] overflow-hidden"
-                                    initial={{
-                                        opacity: 0,
-                                        y: 30,
-                                        scale: 0.95,
-                                    }}
-                                    animate={{
-                                        opacity: 1,
-                                        y: 0,
-                                        scale: 1,
-                                    }}
-                                    transition={{
-                                        duration: reduce
-                                            ? 0
-                                            : 0.8,
-                                        delay: reduce
-                                            ? 0
-                                            : 0.4 +
-                                            index * 0.12,
-                                        ease,
-                                    }}
-                                >
-                                    <img
-                                        src={src}
-                                        alt=""
-                                        className="h-full w-full object-cover"
-                                    />
-                                </motion.div>
-                            ))}
-                        </div>
-
-                        <div className="absolute bottom-[20%] left-1/2 z-30 w-[min(320px,65vw)] -translate-x-1/2">
-                            <div className="h-px w-full bg-heading/20">
-                                <motion.div
-                                    className="h-px w-full origin-left bg-primary"
-                                    style={{ scaleX: loaderProgress }}
-                                />
-                            </div>
-
-                            <div className="mt-4 text-center text-[10px] uppercase tracking-[0.35em] text-heading">
-                                Loading {String(count).padStart(3, "0")}%
-                            </div>
-                        </div>
-
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
             <motion.section
                 id="home"
                 ref={heroRef}
-                initial={false}
-                animate={{
-                    opacity: heroVisible ? 1 : 0,
-                }}
-                transition={{
-                    duration: reduce ? 0 : 0.65,
-                    ease,
-                }}
                 className="relative isolate w-full overflow-hidden bg-white text-heading"
             >
 
@@ -676,24 +467,22 @@ export default function HeroSection({ skipLoader = false }) {
 
                         <h1 className="mt-5 font-serif text-[clamp(2.8rem,5vw,5.8rem)] font-normal leading-[1.05] tracking-[-0.045em]">
                             <span className="block overflow-hidden pb-1">
-                                <motion.span
-                                    {...titleLine(0.2)}
+                                <span
                                     className="block"
                                 >
                                     A Heritage of Trust.
-                                </motion.span>
+                                </span>
                             </span>
 
                             <span className="block overflow-hidden pb-3">
-                                <motion.span
-                                    {...titleLine(0.35)}
+                                <span
                                     className="block italic"
                                 >
                                     A Future of{" "}
                                     <span className="text-primary">
                                         Brilliance.
                                     </span>
-                                </motion.span>
+                                </span>
                             </span>
                         </h1>
 
@@ -760,11 +549,6 @@ export default function HeroSection({ skipLoader = false }) {
                     </motion.header>
 
                     <motion.div
-                        {...revealAnimation(
-                            0.35,
-                            0,
-                            1.1
-                        )}
                         className="order-1 lg:order-2 group/hero relative min-h-[400px] overflow-hidden bg-white sm:min-h-[520px] lg:min-h-full"
                     >
                         <motion.div
@@ -776,20 +560,23 @@ export default function HeroSection({ skipLoader = false }) {
                         >
                             <motion.div
                                 className="h-full w-full"
-                                animate={{ scale: reduce || !heroVisible ? 1 : [1, 1.055, 1] }}
-                                transition={{ duration: 16, repeat: reduce || !heroVisible ? 0 : Infinity, ease: "easeInOut" }}
+                                animate={{ scale: reduce ? 1 : [1, 1.055, 1] }}
+                                transition={{ duration: 16, repeat: reduce ? 0 : Infinity, ease: "easeInOut" }}
                             >
                                 <motion.img
                                     src={heroimg}
+                                    srcSet={heroMobile + " 768w, " + heroMedium + " 1280w, " + heroimg + " 2048w"}
+                                    sizes="(min-width: 1024px) 57vw, 100vw"
+                                    width={2048}
+                                    height={1365}
                                     alt="JK Sons diamond imagery — Nature"
                                     fetchPriority="high"
+                                    decoding="async"
                                     initial={false}
                                     animate={{
                                         scale: reduce
                                             ? 1
-                                            : heroVisible
-                                                ? 1.06
-                                                : 1.16,
+                                            : 1.06,
                                     }}
                                     whileHover={
                                         reduce
@@ -805,7 +592,7 @@ export default function HeroSection({ skipLoader = false }) {
                             </motion.div>
                         </motion.div>
 
-                        <CurvedArtwork visible={heroVisible} />
+                        <CurvedArtwork visible />
 
                         <svg
                             aria-hidden="true"
@@ -817,7 +604,7 @@ export default function HeroSection({ skipLoader = false }) {
                                 d="M0 0H800V32C610 105 260 -15 0 60Z"
                                 className="fill-secondary"
                                 initial={false}
-                                animate={{ y: reduce || heroVisible ? 0 : -60 }}
+                                animate={{ y: 0 }}
                                 transition={{ duration: reduce ? 0 : 1, delay: reduce ? 0 : 0.00, ease }}
                             />
 
@@ -825,7 +612,7 @@ export default function HeroSection({ skipLoader = false }) {
                                 d="M0 0H800V19C610 92 260 -28 0 47Z"
                                 className="fill-primary"
                                 initial={false}
-                                animate={{ y: reduce || heroVisible ? 0 : -60 }}
+                                animate={{ y: 0 }}
                                 transition={{ duration: reduce ? 0 : 1, delay: reduce ? 0 : 0.12, ease }}
                             />
 
@@ -833,13 +620,13 @@ export default function HeroSection({ skipLoader = false }) {
                                 d="M0 0H800V7C610 80 260 -40 0 35Z"
                                 className="fill-white"
                                 initial={false}
-                                animate={{ y: reduce || heroVisible ? 0 : -60 }}
+                                animate={{ y: 0 }}
                                 transition={{ duration: reduce ? 0 : 1, delay: reduce ? 0 : 0.24, ease }}
                             />
                         </svg>
 
                         <FloatingDiamond
-                            visible={heroVisible}
+                            visible
                             scrollY={diamondY}
                             mouseX={diamondMouseX}
                             mouseY={diamondMouseY}
@@ -918,9 +705,9 @@ export default function HeroSection({ skipLoader = false }) {
                                     strokeWidth="0.8"
                                     initial={false}
                                     animate={{
-                                        pathLength: reduce || heroVisible ? 1 : 0,
+                                        pathLength: 1,
                                         opacity:
-                                            reduce || !heroVisible
+                                            reduce
                                                 ? 1
                                                 : [0.5, 1, 0.5],
                                     }}
@@ -932,7 +719,7 @@ export default function HeroSection({ skipLoader = false }) {
                                         opacity: {
                                             duration: 4,
                                             repeat:
-                                                reduce || !heroVisible ? 0 : Infinity,
+                                                reduce ? 0 : Infinity,
                                             ease: "easeInOut",
                                         },
                                     }}
@@ -989,7 +776,7 @@ export default function HeroSection({ skipLoader = false }) {
                     </motion.div>
                 </div>
 
-                <div className="relative mx-auto max-w-[1600px] px-5 pb-10 sm:px-8 lg:px-12">
+                <div className="hero-film relative mx-auto max-w-[1600px] px-5 pb-10 sm:px-8 lg:px-12">
                     <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:gap-10">
                         {[
 
@@ -1352,17 +1139,26 @@ export default function HeroSection({ skipLoader = false }) {
                                         <div
                                             className="relative h-[clamp(240px,70vw,420px)] w-full min-w-0 overflow-hidden md:h-auto md:aspect-video"
                                         >
-                                            <iframe
-                                                src="https://www.youtube.com/embed/pHF0nUArTYI?autoplay=1&mute=1&controls=0&rel=0&loop=1&playlist=pHF0nUArTYI&playsinline=1&disablekb=1&fs=0"
-                                                title="JK Sons"
-                                                className="absolute left-1/2 top-1/2 block !h-full !max-w-none -translate-x-1/2 -translate-y-1/2 border-0 md:!w-full"
-                                                style={{
-                                                    width: "max(100%, clamp(426.667px, 124.444vw, 746.667px))",
-                                                    height: "100%",
-                                                    maxWidth: "none",
-                                                }}
-                                                allow="autoplay; encrypted-media; picture-in-picture"
-                                            />
+                                            {filmRequested ? (
+                                                <iframe
+                                                    src="https://www.youtube.com/embed/pHF0nUArTYI?autoplay=1&playsinline=1"
+                                                    title="JK Sons business film"
+                                                    className="absolute inset-0 h-full w-full border-0"
+                                                    allow="autoplay; encrypted-media; picture-in-picture"
+                                                    allowFullScreen
+                                                />
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setFilmRequested(true)}
+                                                    className="absolute inset-0 grid h-full w-full place-items-center focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+                                                >
+                                                    <img src={heroMobile} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-40" />
+                                                    <span className="relative inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-heading">
+                                                        <Play size={16} aria-hidden="true" /> Play business film
+                                                    </span>
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                     <div className="mt-4 flex items-center gap-3 max-lg:hidden">
@@ -1401,7 +1197,9 @@ export default function HeroSection({ skipLoader = false }) {
                 </div>
             </motion.section>
 
-            <ScrollChoreography />
+            <Suspense>
+                <ScrollChoreography className="diamond-journey" />
+            </Suspense>
 
 
         </>

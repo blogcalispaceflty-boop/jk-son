@@ -1,0 +1,1 @@
+var e=`/build/assets/d10-BLEC-oyD.webp`;export{e as t};
